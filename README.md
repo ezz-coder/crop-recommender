@@ -13,7 +13,12 @@ The system uses a RandomForestClassifier trained on crop data to predict the bes
 - Web interface built with Streamlit
 - Visualization of prediction probabilities
 
-## How to Run
+## Live Application
+
+The application is available at:
+https://crop-recommender-zikg7kt4nszjrfrdijsg3x.streamlit.app/
+
+## How to Run Locally
 
 1. Install dependencies:
 ```
@@ -30,8 +35,6 @@ python train_model.py
 streamlit run app.py
 ```
 
-The app will be available at http://localhost:8501
-
 ## Project Files
 
 - train_model.py - Script to train the machine learning model
@@ -46,7 +49,3 @@ The app will be available at http://localhost:8501
 - Training accuracy: 99.55%
 - Data split: 80% training / 20% testing
 - 22 crop classes
-
-## Deployment
-
-To deploy on Streamlit Cloud, push the code to GitHub and connect the repository at share.streamlit.io.

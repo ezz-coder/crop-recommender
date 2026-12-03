@@ -13,45 +13,52 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .main {
-        background-color: #f5f9f5;
-    }
     .stApp {
-        background-color: #f5f9f5;
+        background-color: #f8fafc;
     }
     h1 {
-        color: #2e7d32;
+        color: #166534;
         text-align: center;
-        font-family: 'Arial', sans-serif;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
     }
     .stButton>button {
-        background-color: #2e7d32;
+        background-color: #166534;
         color: white;
-        border-radius: 10px;
-        padding: 0.5rem 2rem;
-        font-size: 1.1rem;
-        font-weight: bold;
+        border-radius: 8px;
+        padding: 0.6rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 500;
         border: none;
         width: 100%;
-        transition: all 0.3s;
     }
     .stButton>button:hover {
-        background-color: #1b5e20;
-        transform: scale(1.02);
+        background-color: #15803d;
     }
-    .result-box {
-        background-color: #e8f5e9;
-        border-radius: 15px;
-        padding: 1.5rem;
+    .result-container {
+        background-color: #f0fdf4;
+        border-radius: 12px;
+        padding: 1.2rem;
         margin: 1rem 0;
-        border: 2px solid #4caf50;
+        border-left: 4px solid #22c55e;
     }
-    .recommendation-box {
-        background-color: #fff3e0;
+    .crop-card {
+        background-color: white;
         border-radius: 10px;
         padding: 1rem;
-        margin: 0.5rem 0;
-        border-right: 4px solid #ff9800;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .confidence-score {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #166534;
+    }
+    .subtitle {
+        color: #4b5563;
+        text-align: center;
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -87,7 +94,7 @@ def validate_inputs(N, P, K, temperature, humidity, ph, rainfall):
 
 def main():
     st.markdown("<h1>Crop Recommendation System</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; color: #666; font-size: 1.2rem;'>Enter your soil parameters to get the best crop recommendation</p>", unsafe_allow_html=True)
+    st.markdown("<p class='subtitle'>Enter soil and environmental parameters to get crop recommendations</p>", unsafe_allow_html=True)
     st.markdown("---")
     
     model = load_model()
@@ -100,9 +107,9 @@ def main():
     
     with col1:
         st.subheader("Soil Nutrients")
-        N = st.number_input("Nitrogen (N kg/ha)", min_value=0, max_value=140, value=90, step=1)
-        P = st.number_input("Phosphorus (P kg/ha)", min_value=0, max_value=145, value=42, step=1)
-        K = st.number_input("Potassium (K kg/ha)", min_value=0, max_value=205, value=43, step=1)
+        N = st.number_input("Nitrogen (kg/ha)", min_value=0, max_value=140, value=90, step=1)
+        P = st.number_input("Phosphorus (kg/ha)", min_value=0, max_value=145, value=42, step=1)
+        K = st.number_input("Potassium (kg/ha)", min_value=0, max_value=205, value=43, step=1)
     
     with col2:
         st.subheader("Environmental Conditions")
@@ -133,7 +140,7 @@ def main():
             }])
             
             try:
-                with st.spinner("Processing..."):
+                with st.spinner("Calculating..."):
                     prediction = model.predict(input_data)[0]
                     probabilities = model.predict_proba(input_data)[0]
                 
@@ -141,10 +148,10 @@ def main():
                 top_3_idx = probabilities.argsort()[-3:][::-1]
                 
                 st.markdown(f"""
-                <div class="result-box">
-                    <h2 style='color: #2e7d32; text-align: center; margin: 0;'>
-                        Recommended Crop: <span style='color: #1b5e20;'>{prediction}</span>
-                    </h2>
+                <div class="result-container">
+                    <h3 style='margin: 0; color: #166534; text-align: center;'>
+                        Recommended: <strong>{prediction}</strong>
+                    </h3>
                 </div>
                 """, unsafe_allow_html=True)
                 
@@ -156,11 +163,10 @@ def main():
                     confidence = probabilities[i] * 100
                     with col:
                         st.markdown(f"""
-                        <div class="recommendation-box">
-                            <h4 style='margin: 0; color: #e65100;'>#{idx + 1} {crop}</h4>
-                            <p style='margin: 0.5rem 0 0 0; font-size: 1.5rem; font-weight: bold; color: #ff9800;'>
-                                {confidence:.1f}%
-                            </p>
+                        <div class="crop-card">
+                            <p style='margin: 0; font-size: 0.9rem; color: #64748b;'>Rank {idx + 1}</p>
+                            <h4 style='margin: 0.3rem 0; color: #1e293b;'>{crop}</h4>
+                            <p class='confidence-score'>{confidence:.1f}%</p>
                         </div>
                         """, unsafe_allow_html=True)
                 
@@ -178,13 +184,13 @@ def main():
                     orientation='h',
                     color='Probability (%)',
                     color_continuous_scale='Greens',
-                    height=500
+                    height=450
                 )
                 
                 fig.update_layout(
                     plot_bgcolor='rgba(0,0,0,0)',
                     paper_bgcolor='rgba(0,0,0,0)',
-                    font=dict(family="Arial", size=12),
+                    font=dict(size=12),
                     showlegend=False,
                     xaxis_title="Probability (%)",
                     yaxis_title=""
