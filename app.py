@@ -11,58 +11,6 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #f8fafc;
-    }
-    h1 {
-        color: #166534;
-        text-align: center;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-    }
-    .stButton>button {
-        background-color: #166534;
-        color: white;
-        border-radius: 8px;
-        padding: 0.6rem 1.5rem;
-        font-size: 1rem;
-        font-weight: 500;
-        border: none;
-        width: 100%;
-    }
-    .stButton>button:hover {
-        background-color: #15803d;
-    }
-    .result-container {
-        background-color: #f0fdf4;
-        border-radius: 12px;
-        padding: 1.2rem;
-        margin: 1rem 0;
-        border-left: 4px solid #22c55e;
-    }
-    .crop-card {
-        background-color: white;
-        border-radius: 10px;
-        padding: 1rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        text-align: center;
-    }
-    .confidence-score {
-        font-size: 1.8rem;
-        font-weight: bold;
-        color: #166534;
-    }
-    .subtitle {
-        color: #4b5563;
-        text-align: center;
-        font-size: 1rem;
-        margin-bottom: 1.5rem;
-    }
-</style>
-""", unsafe_allow_html=True)
-
 @st.cache_resource
 def load_model():
     model_path = "crop_model.pkl"
@@ -93,8 +41,8 @@ def validate_inputs(N, P, K, temperature, humidity, ph, rainfall):
     return errors
 
 def main():
-    st.markdown("<h1>Crop Recommendation System</h1>", unsafe_allow_html=True)
-    st.markdown("<p class='subtitle'>Enter soil and environmental parameters to get crop recommendations</p>", unsafe_allow_html=True)
+    st.title("Crop Recommendation System")
+    st.markdown("Enter soil and environmental parameters to get crop recommendations")
     st.markdown("---")
     
     model = load_model()
@@ -147,13 +95,7 @@ def main():
                 crops = model.classes_
                 top_3_idx = probabilities.argsort()[-3:][::-1]
                 
-                st.markdown(f"""
-                <div class="result-container">
-                    <h3 style='margin: 0; color: #166534; text-align: center;'>
-                        Recommended: <strong>{prediction}</strong>
-                    </h3>
-                </div>
-                """, unsafe_allow_html=True)
+                st.success(f"Recommended Crop: **{prediction}**")
                 
                 st.subheader("Top Recommendations")
                 
@@ -162,13 +104,7 @@ def main():
                     crop = crops[i]
                     confidence = probabilities[i] * 100
                     with col:
-                        st.markdown(f"""
-                        <div class="crop-card">
-                            <p style='margin: 0; font-size: 0.9rem; color: #64748b;'>Rank {idx + 1}</p>
-                            <h4 style='margin: 0.3rem 0; color: #1e293b;'>{crop}</h4>
-                            <p class='confidence-score'>{confidence:.1f}%</p>
-                        </div>
-                        """, unsafe_allow_html=True)
+                        st.metric(label=f"Rank {idx + 1}", value=f"{crop}", delta=f"{confidence:.1f}%")
                 
                 st.subheader("Prediction Probabilities")
                 
