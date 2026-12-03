@@ -1,5 +1,6 @@
-# Model files
+# Model files - keep crop_model.pkl
 *.pkl
+!crop_model.pkl
 
 # Python cache
 __pycache__/
